@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servis Takip • Makine hareketleri</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<script async src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#172840;font:14px/1.5 "Segoe UI",Arial,sans-serif}main,header>div{width:min(1320px,94%);margin:auto}header{background:#112744;color:white;padding:17px 0}section,article,dialog{background:white;border:1px solid #dfe6ef;border-radius:16px;box-shadow:0 3px 8px #132c4905}section{margin:18px 0;overflow:hidden}.line,nav,label,button{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}button,input,select{font:inherit;padding:10px 14px;border-radius:9px;border:1px solid #d5deea;background:white;color:inherit;min-width:0}button{font-weight:600;cursor:pointer;justify-content:center;transition:.15s}button:hover{filter:brightness(.94)}button:focus-visible,input:focus,select:focus{outline:3px solid #69a8eb}header button{background:#213c5d;border-color:#405875}.primary{background:#076b61;color:white;border-color:transparent}.brand{font-size:19px;font-weight:700}.icon{background:#39ddbb;padding:8px;border-radius:11px;color:#0f3141}svg{display:block}h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,32px);letter-spacing:-1px;font-weight:700}h2{font-weight:650;font-size:18px}small,.muted{color:#576b83;font-size:13px}.intro{margin:28px 0 20px}.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}article{padding:17px;font-weight:600;color:#50627a}article b{display:block;font-size:30px;color:#142942;margin-top:6px}article:first-child{background:#123754;color:#dbedf8}article:first-child b{color:white}article:nth-child(2) b{color:#a55b00}article:nth-child(3) b{color:#bb253c}article:nth-child(4) b{color:#07796a}.pad{padding:18px}nav{gap:4px}nav button{border:none;color:#58697d;padding:9px 12px}nav .on,.receive{background:#e0f5f0;color:#05695e;border:none}.receive{white-space:nowrap;padding:7px 10px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}td,th{padding:14px 16px;border-block:1px solid #e6ecf3}th{color:#53647b;background:#f7f9fc;font-weight:600;white-space:nowrap}td{max-width:290px;overflow-wrap:anywhere}td:first-child{font-weight:650}.warn{background:#fff8da}.late{background:#ffe2e6}.badge{padding:5px 9px;border-radius:7px;white-space:nowrap;background:#e6f6ed;color:#13684a;font-weight:650}.warn .badge{background:#ffdf76;color:#754100}.late .badge{background:#bf233b;color:white}.done{background:#edf1f6;color:#52617b}.empty{text-align:center;padding:48px 10px}.empty svg{margin:0 auto 13px;color:#56899a}.empty p{margin:6px auto 16px;font-weight:400}.empty button{margin:auto}summary{cursor:pointer;font-weight:650;font-size:16px}dialog{margin:auto;padding:22px;color:inherit;width:min(480px,95%);max-height:93vh;overflow:auto}dialog::backdrop{background:#0d213977;backdrop-filter:blur(3px)}label{margin:14px 0;display:grid;gap:5px;font-weight:600}input,select{width:100%;font-weight:400;font-size:16px}#search{width:min(350px,100%);font-size:14px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0}.notice{background:#fff3ce;color:#774600;padding:8px 12px;border-radius:8px;margin-bottom:14px}#message{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#132a43;color:white;padding:14px 20px;border-radius:12px;z-index:10;width:max-content;max-width:90%}footer{margin:18px 0 40px}.error{color:#ae1432;margin:10px 0}[hidden]{display:none!important}
+@media(max-width:1050px){.cards{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:660px){.cards{grid-template-columns:repeat(2,1fr);gap:8px}article{padding:12px;font-size:12px}article b{font-size:24px}.intro{margin:16px 0}.intro button,#search{width:100%}.pad{padding:12px}nav{display:grid;grid-template-columns:1fr 1fr;width:100%}nav button,header button{font-size:12px;padding:8px}.brand{font-size:16px}#list thead{display:none}#list tr{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #d6dfea;padding:10px}#list td{display:block;border:0;padding:6px;max-width:none}#list td:before{content:attr(data-label);display:block;font-size:11px;color:#53647b;margin-bottom:4px}#list td:first-child,#list td:last-child{grid-column:1/-1}#list td:first-child{font-size:16px}#list button{width:100%}.actions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="line between"><div class="line brand"><span class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M14 3a6 6 0 0 0-5 8L3 17a3 3 0 0 0 4 4l6-6a6 6 0 0 0 8-7l-4 4-5-5 4-4z"/></svg></span>Servis Takip</div><button onclick="openBox('files')">Veri ve yedekler</button></div></header>
+<main>
+<div class="line between intro"><div><h1>Makine hareketleri</h1><p class="muted" id="date"></p></div><button class="primary" onclick="create()">＋ Yeni servis kaydı</button></div>
+<div class="notice" id="warning" hidden>Son yedekten sonra değişiklik yapıldı. Yeni bir JSON yedeği almanız önerilir.</div>
+<div class="cards" id="cards"></div>
+<section>
+<div class="line between pad"><nav id="tabs"></nav><input type="search" id="search" aria-label="Kayıt ara" placeholder="Model, tamirci veya kişi ara…"></div>
+<div class="scroll"><table id="list"><thead><tr><th>Makine / model</th><th>Adet</th><th>Tamirci</th><th>Teslim eden</th><th>Gönderim</th><th>Dönüş</th><th>Teslim alan</th><th>Geçen gün ↓</th><th>Durum</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="line between pad" id="total"></div>
+</section>
+<section><details><summary class="pad">Model ve tamirci bazında özet</summary><div class="line pad"><select id="group" aria-label="Özet türü"><option value="model">Makine / model bazında</option><option value="firm">Tamirci bazında</option></select></div><div class="scroll"><table><thead><tr><th id="key"></th><th>Toplam giden</th><th>Teslim alınan</th><th>Tamirde</th></tr></thead><tbody id="groups"></tbody></table></div></details></section>
+<footer class="muted">Kayıtlar bu tarayıcıda saklanır. Tarayıcı verilerini silmeden veya cihaz değiştirmeden önce JSON yedeği alın.</footer>
+</main>
+<dialog id="formBox"><form id="entry">
+<div class="line between"><h2 id="title"></h2><button type="button" onclick="this.closest('dialog').close()" aria-label="Kapat">×</button></div>
+<div id="outgoing"><label>Makine / model adı<input id="model" required maxlength="150" list="models"></label>
+<label>Tamirci / firma<input id="firm" list="firms" maxlength="150"></label></div>
+<label id="qtyLabel"><span id="qtyText">Adet</span><input type="number" min="1" step="1" id="qty" required></label>
+<label><span id="personText"></span><input id="person" list="people" maxlength="150"></label>
+<label><span id="dayText"></span><input type="date" id="day" required></label>
+<p class="error" role="alert" id="problem"></p>
+<button class="primary w-full" style="width:100%" id="save"></button>
+</form></dialog>
+<datalist id="models"></datalist><datalist id="firms"></datalist><datalist id="people"></datalist>
+<dialog id="files"><div class="line between"><h2>Veri ve yedekler</h2><button onclick="this.closest('dialog').close()" aria-label="Kapat">×</button></div>
+<div class="actions"><button onclick="pick(false)">Excel / CSV içe aktar</button><button onclick="downloadData('xlsx')">Excel olarak indir (.xlsx)</button><button onclick="downloadData('csv')">CSV olarak indir</button><button onclick="pick(true)">Yedekten yükle</button><button class="primary" onclick="downloadData('json')">Yedek al (JSON)</button></div>
+<small>Excel için internet bağlantısı gerekir. İlk sayfada başlık satırı olmalıdır. Makine adı ve gönderim tarihi zorunludur. Tarih örneği 25.12.2026. Mevcut kayıtları değiştirmeden önce yedek alın.</small>
+<input type="file" hidden id="file"><div id="preview" hidden><label id="summary"></label><select id="mode" aria-label="Yükleme biçimi"><option value="add">Mevcut listenin üzerine ekle</option><option value="replace">Listeyi sıfırla ve bu dosyayı yükle</option></select><button style="margin-top:12px" class="primary" onclick="applyImport()">Yüklemeyi onayla</button></div><p id="feedback" role="status" class="error"></p></dialog>
+<div id="message" role="status" hidden></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),storeKey='servis.takip.v1',fail=s=>{throw Error(s)};
+const today=()=>{let d=new Date();return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const valid=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+const elapsed=r=>(Date.parse(r.end||today())-Date.parse(r.start))/86400000;
+const fmt=d=>d?d.split('-').reverse().join('.'):'—';
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/ı/g,'i').replace(/[^a-z0-9]/g,'');
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const sum=rs=>rs.reduce((a,r)=>a+r.qty,0);
+let data=[],dirty=false,version=null,filter=0,index=-1,pending=[],timer;
+function validate(r){
+ if(!r||!['model','firm','sender','receiver'].every(k=>typeof r[k]==='string'&&r[k].length<=150)||!r.model.trim())fail('Makine adı veya metin alanları geçersiz.');
+ if(!Number.isSafeInteger(r.qty)||r.qty<1||r.qty>999999999)fail('Geçersiz adet.');
+ if(!valid(r.start)||r.start>today()||!(r.end===''||valid(r.end)&&r.end>=r.start&&r.end<=today())||(!r.end&&r.receiver))fail('Gönderim ve dönüş bilgilerini kontrol edin.');
+ return r
+}
+function commit(next,changed=true){
+ next.forEach(validate);
+ if(localStorage.getItem(storeKey)!==version)fail('Veriler değişmiş. Sayfayı yenileyin.');
+ let s=JSON.stringify({records:next,dirty:changed});
+ localStorage.setItem(storeKey,s);version=s;data=next;dirty=changed;render()
+}
+function notify(s){$('message').textContent=s;$('message').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('message').hidden=true,4000)}
+function render(){
+ $('date').textContent=new Date().toLocaleDateString('tr-TR',{dateStyle:'full'})+' · En uzun bekleyenler önce';
+ $('warning').hidden=!dirty;
+ const waiting=data.filter(r=>!r.end),received=data.filter(r=>r.end),late=waiting.filter(r=>elapsed(r)>=7);
+ $('cards').innerHTML=[['Tamirde',waiting],['7+ gün bekleyen',late],['15+ gün kritik',late.filter(r=>elapsed(r)>=15)],['Bu ay dönen',received.filter(r=>r.end.startsWith(today().slice(0,7)))],['Toplam giden',data],['Toplam dönen',received]].map(([t,a])=>'<article>'+t+'<b>'+sum(a)+'</b></article>').join('');
+ $('tabs').innerHTML=['Tümü','Tamirde','Gecikenler (7+)','Teslim alındı'].map((s,i)=>'<button class="'+(filter===i?'on':'')+'" aria-pressed="'+(filter===i)+'" onclick="filter='+i+';render()">'+s+'</button>').join('');
+ const q=$('search').value.trim().toLocaleLowerCase('tr');
+ let result=[data,waiting,late,received][filter].filter(r=>[r.model,r.firm,r.sender,r.receiver].some(v=>v.toLocaleLowerCase('tr').includes(q)||norm(q)&&norm(v).includes(norm(q)))).sort((a,b)=>Number(!!a.end)-Number(!!b.end)||elapsed(b)-elapsed(a));
+ const headings=Array.from($('list').tHead.rows[0].cells,h=>h.textContent);
+ const indices=new Map(data.map((r,i)=>[r,i]));
+ $('rows').innerHTML=result.map(r=>{
+ let n=elapsed(r),cls=r.end?'':n>=15?'late':n>=7?'warn':'';
+ let cells=[esc(r.model),r.qty,esc(r.firm)||'—',esc(r.sender)||'—',fmt(r.start),fmt(r.end),esc(r.receiver)||'—','<span class="badge '+(r.end?'done':'')+'">'+n+' gün'+(cls==='late'?' · Kritik':cls?' · Uyarı':'')+'</span>',r.end?'Teslim alındı':'<small>Tamirde</small><button class="receive" onclick="create('+indices.get(r)+')">Teslim al</button>'];
+ return '<tr class="'+cls+'">'+cells.map((c,i)=>'<td data-label="'+headings[i]+'">'+c+'</td>').join('')+'</tr>'
+ }).join('')||'<tr><td colspan="9"><div class="empty"><svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="12" width="34" height="28" rx="5"/><path d="M17 12V7h14v5M7 24h34M20 21h8v6h-8z"/></svg>'+(data.length?'Eşleşen kayıt yok':'Henüz servis kaydı yok')+'<p class="muted">'+(data.length?'Aramayı veya filtreyi değiştirin.':'İlk makineyi ekleyin ya da Excel / CSV listenizi içe aktarın.')+'</p><button onclick="'+(data.length?"resetView()":"create()")+'">'+(data.length?'Filtreleri temizle':'＋ İlk kaydı ekle')+'</button></div></td></tr>';
+ $('total').innerHTML='<span class="muted">'+result.length+' kayıt</span><strong>Toplam adet · '+sum(result)+'</strong>';
+ let g=new Map(),field=$('group').value;
+ for(let r of data){let name=r[field]||'Belirtilmemiş',k=name.toLocaleLowerCase('tr'),a=g.get(k)||[name,0,0,0];a[1]+=r.qty;a[r.end?2:3]+=r.qty;g.set(k,a)}
+ $('key').textContent=field==='model'?'Makine / model':'Tamirci';
+ $('groups').innerHTML=[...g.values()].sort((a,b)=>b[3]-a[3]).map(a=>'<tr>'+a.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="4">Kayıt yok</td></tr>'
+}
+
+function resetView(){filter=0;$('search').value='';render()}
+function openBox(id){$('preview').hidden=true;$('feedback').textContent='';$(id).showModal()}
+function create(i=-1){
+ index=i;let r=data[i];$('entry').reset();$('problem').textContent='';
+ for(let [id,values] of Object.entries({models:data.map(x=>x.model),firms:data.map(x=>x.firm),people:data.flatMap(x=>[x.sender,x.receiver])}))$(id).innerHTML=[...new Set(values.filter(Boolean))].map(s=>'<option value="'+esc(s)+'"></option>').join('');
+ $('title').textContent=r?'Teslim al · '+r.model:'Yeni servis kaydı';
+ $('outgoing').hidden=$('model').disabled=!!r;
+ $('qtyLabel').hidden=r?.qty===1;$('qtyText').textContent=r?'Teslim alınan adet (en fazla '+r.qty+')':'Adet';
+ $('qty').max=r?r.qty:999999999;$('qty').value=1;
+ $('personText').textContent=r?'Teslim alan kişi':'Teslim eden kişi';
+ $('dayText').textContent=r?'Dönüş tarihi':'Gönderim tarihi';
+ $('day').min=r?r.start:'0001-01-01';$('day').value=$('day').max=today();
+ $('save').textContent=r?'Teslimi kaydet':'Tamire gönder';openBox('formBox')
+}
+$('entry').onsubmit=e=>{
+ e.preventDefault();
+ try{
+ let qty=Number($('qty').value),person=$('person').value.trim(),day=$('day').value,next=data.slice(),r=data[index];
+ if(!r)next.push({model:$('model').value.trim(),firm:$('firm').value.trim(),sender:person,start:day,qty,end:'',receiver:''});
+ else{
+ if(r.end||qty>r.qty)fail('Adedi kontrol edin.');
+ if(qty===r.qty)next.splice(index,1);else next[index]={...r,qty:r.qty-qty};
+ next.push({...r,qty,end:day,receiver:person})
+ }
+ commit(next);$('formBox').close();resetView();notify(r?qty+' adet teslim alındı. Kalan '+(r.qty-qty)+' adet.':'Servis kaydı eklendi.')
+ }catch(err){$('problem').textContent=err.message}
+};
+$('group').onchange=$('search').oninput=render;
+const headers=['Makine Adı','Adet','Tamirci','Teslim Eden','Gönderim Tarihi','Dönüş Tarihi','Teslim Alan','Durum','Geçen Gün'];
+function excel(){if(!window.XLSX)fail('Excel kütüphanesi yüklenemedi. Bağlantıyı kontrol edin veya CSV kullanın.');return window.XLSX}
+function downloadData(type){
+ try{
+ let table=[headers,...data.map(r=>[r.model,r.qty,r.firm,r.sender,r.start,r.end,r.receiver,r.end?'Teslim Alındı':'Tamirde',elapsed(r)])];
+ let file='servis-'+today()+'.'+type,blob;
+ if(type==='xlsx'){
+ let x=excel(),book=x.utils.book_new(),sheet=x.utils.aoa_to_sheet(table);
+ sheet['!cols']=headers.map((_,i)=>({wch:i===1?9:24}));x.utils.book_append_sheet(book,sheet,'Servis');
+ blob=new Blob([x.write(book,{bookType:'xlsx',type:'array'})])
+ }else if(type==='csv'){
+ let csv=table.map(row=>row.map(v=>'"'+String(v).replace(/^([=+@\-\t\r'])/,"'$1").replaceAll('"','""')+'"').join(';')).join('\r\n');
+ blob=new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'})
+ }else blob=new Blob([JSON.stringify({format:'servis-v1',created:new Date().toISOString(),records:data},null,2)],{type:'application/json'});
+ let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ if(type==='json'&&confirm('Yedek dosyası cihazınıza kaydedildi mi? İndirme tamamlandıysa Tamam seçeneğine basın.'))commit(data,false);
+ $('feedback').textContent='İndirme başlatıldı.'
+ }catch(e){$('feedback').textContent=e.message}
+}
+function csvRows(s){
+ s=s.replace(/^\uFEFF/,'').replace(/^sep=([;,\t])\r?\n/i,'');
+ let sep=[';',',','\t'].sort((a,b)=>s.split('\n')[0].split(b).length-s.split('\n')[0].split(a).length)[0],rows=[],row=[],v='',quoted=false;
+ for(let i=0;i<s.length;i++){
+ let c=s[i];
+ if(c==='"'){if(quoted&&s[i+1]==='"'){v+='"';i++}else quoted=!quoted}
+ else if(!quoted&&(c===sep||c==='\n'||c==='\r')){
+ row.push(v);v='';if(c!==sep){rows.push(row);row=[];if(c==='\r'&&s[i+1]==='\n')i++}
+ }else v+=c
+ }
+ if(quoted)fail('CSV tırnakları kapanmamış.');
+ rows.push([...row,v]);return rows
+}
+function parseDay(v,epoch=false){
+ let s=String(v??'').trim();
+ if(!s)return '';
+ if(/^\d{1,5}(\.\d+)?$/.test(s))return new Date((Math.floor(+s)-(epoch?24107:25569))*86400000).toISOString().slice(0,10);
+ let m=s.split(/[ T]/)[0].split(/[./-]/);if(m.length!==3)fail('Tarih biçimi tanınmadı.');
+ if(m[0].length!==4)m.reverse();
+ if(m[0].length===2)m[0]='20'+m[0];
+ return m.map(x=>x.padStart(2,'0')).join('-')
+}
+function convert(rows,epoch){
+ let names=(rows.shift()||[]).map(norm);
+ let aliases={model:'makineadi makine makinemodeladi model modeladi makinaadi makina makinemodel urunadi makinamodeladi',qty:'adet miktar sayi gidenadet',firm:'tamirci firma tamircifirma tamircifirmaadi firmaadi tamirciadi gonderilentamirci gonderilentamircifirmaadi servis',sender:'teslimeden teslimedenkisi gonderen gonderenkisi',receiver:'teslimalan teslimalankisi alan',start:'gonderimtarihi gidistarihi gonderilmetarihi tarih gonderim',end:'donustarihi gelistarihi teslimalmatarihi donus',state:'durum servisdurumu'};
+
+ let pos={};for(let k in aliases)pos[k]=names.findIndex(n=>aliases[k].split(' ').includes(n));
+ if(pos.model<0||pos.start<0)fail('Makine adı ve gönderim tarihi sütunları bulunamadı.');
+ return rows.map((row,i)=>{
+ if(!row.some(v=>String(v??'').trim()))return null;
+ try{
+ const get=k=>String(row[pos[k]]??'').trim().replace(/^'(?=[=+@\-\t\r'])/,'');
+ let r={model:get('model'),firm:get('firm'),sender:get('sender'),receiver:get('receiver'),qty:Number(get('qty')||1),start:parseDay(get('start'),epoch),end:parseDay(get('end'),epoch)};
+ let status=norm(get('state'));
+ if(status&&!(r.end?['teslimalindi','dondu','tamamlandi','geldi','teslimedildi']:['tamirde','bekliyor','gecikti','serviste','geciken']).includes(status))fail('Durum ile dönüş tarihini kontrol edin.');
+ return validate(r)
+ }catch(e){fail((i+2)+'. satır — '+e.message)}
+ }).filter(Boolean)
+}
+let backup=false;
+function pick(json){
+ backup=json;$('file').accept=json?'.json':'.csv,.xlsx';$('file').value='';$('preview').hidden=true;$('feedback').textContent='';$('file').click()
+}
+$('file').onchange=async()=>{
+ let f=$('file').files[0];if(!f)return;
+ try{
+ if(f.size>20000000)fail('Dosya 20 MB sınırını aşıyor.');
+ if(backup){
+ let j=JSON.parse(await f.text());if(j.format!=='servis-v1'||!Array.isArray(j.records))fail('Geçersiz servis yedeği.');
+ pending=j.records.map(validate)
+ }else if(/\.csv$/i.test(f.name))pending=convert(csvRows(await f.text()));
+ else{
+ let x=excel(),book=x.read(await f.arrayBuffer(),{type:'array'});
+ pending=convert(x.utils.sheet_to_json(book.Sheets[book.SheetNames[0]],{header:1,defval:''}),!!book.Workbook?.WBProps?.date1904)
+ }
+ if(!pending.length&&!backup)fail('Dosyada kayıt bulunamadı.');
+ $('summary').textContent=f.name+' · '+pending.length+' kayıt, '+sum(pending)+' adet'+(backup?' · Mevcut listenin yerini alacak.':'');
+ $('mode').hidden=backup;$('mode').value=backup?'replace':'add';$('preview').hidden=false
+ }catch(e){$('feedback').textContent='Yüklenemedi. '+e.message}
+};
+function applyImport(){
+ try{
+ let replace=$('mode').value==='replace';
+ if(replace&&data.length&&!confirm('Mevcut '+data.length+' kayıt silinecek ve dosyadaki '+pending.length+' kayıt yüklenecek. Devam edilsin mi?'))return;
+ commit(replace?pending:data.concat(pending),!backup);$('files').close();resetView();notify(pending.length+' kayıt yüklendi.')
+ }catch(e){$('feedback').textContent=e.message}
+}
+try{
+ let raw=localStorage.getItem(storeKey);
+ if(raw!==null){let state=JSON.parse(raw);data=state.records.map(validate);dirty=state.dirty;version=raw}
+ render();let last=today();setInterval(()=>{if(last!==today()){last=today();render()}},15000)
+}catch(e){$('warning').hidden=false;$('warning').textContent='Kayıtlar okunamadı. Tarayıcı depolamasını kontrol edin. '+e.message;document.querySelectorAll('button').forEach(b=>b.disabled=true)}
+</script>
+</body></html>
